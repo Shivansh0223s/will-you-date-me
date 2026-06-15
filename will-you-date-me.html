@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌 A Special Question for You</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  background: #fce4ec;
+  font-family: 'Nunito', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── Floating hearts bg ── */
+.bg-heart {
+  position: fixed;
+  font-size: 1.4rem;
+  opacity: 0;
+  pointer-events: none;
+  animation: bgFloat linear infinite;
+  z-index: 0;
+}
+@keyframes bgFloat {
+  0%   { opacity: 0;   transform: translateY(0) scale(.8) rotate(0deg); }
+  10%  { opacity: .18; }
+  90%  { opacity: .12; }
+  100% { opacity: 0;   transform: translateY(-105vh) scale(1.1) rotate(25deg); }
+}
+
+/* ── Pages ── */
+.page { display: none; position: relative; z-index: 10; width: 100%; min-height: 100vh; align-items: center; justify-content: center; flex-direction: column; padding: 1.5rem; }
+.page.active { display: flex; animation: fadeUp .55s cubic-bezier(.22,1,.36,1); }
+@keyframes fadeUp { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── Card ── */
+.card {
+  background: #fff;
+  border-radius: 28px;
+  padding: 2.8rem 2.4rem 2.2rem;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 12px 50px rgba(233,30,99,.13), 0 2px 12px rgba(0,0,0,.07);
+  position: relative;
+}
+
+/* ── Bear face SVG ── */
+.bear-wrap { margin-bottom: 1rem; display: flex; justify-content: center; }
+.bear-wrap svg { width: 110px; height: 110px; }
+
+/* ── Main question text ── */
+.q-text {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  color: #333;
+  line-height: 1.3;
+  margin-bottom: 1.8rem;
+}
+.q-text span { color: #e91e63; }
+
+/* ── Buttons area ── */
+.btns { display: flex; gap: 1rem; justify-content: center; align-items: center; flex-wrap: wrap; position: relative; min-height: 54px; }
+
+.btn-yes {
+  background: #e91e63;
+  color: #fff;
+  border: none;
+  border-radius: 60px;
+  padding: .75rem 2.2rem;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(233,30,99,.4);
+  transition: transform .15s, box-shadow .15s;
+  position: relative; z-index: 20;
+}
+.btn-yes:hover { transform: scale(1.07); box-shadow: 0 6px 24px rgba(233,30,99,.55); }
+
+.btn-no {
+  background: #f5f5f5;
+  color: #999;
+  border: none;
+  border-radius: 60px;
+  padding: .72rem 1.8rem;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: none;
+  position: fixed;
+  z-index: 30;
+  user-select: none;
+}
+
+.shy-text {
+  font-size: .78rem;
+  color: #bbb;
+  margin-top: 1.1rem;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* ── YES → Page 2 ── */
+.form-card { background:#fff; border-radius:28px; padding:2.4rem 2.2rem; max-width:420px; width:100%; text-align:center; box-shadow:0 12px 50px rgba(233,30,99,.13); }
+.page2-icon { font-size:3.2rem; display:block; margin-bottom:.6rem; animation:bounce 1s ease-in-out infinite; }
+@keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+.form-title { font-family:'Fredoka One',cursive; font-size:1.9rem; color:#333; margin-bottom:.3rem; }
+.form-sub { font-size:.9rem; color:#e91e63; font-weight:700; margin-bottom:1.5rem; }
+
+.form-group { margin-bottom: 1.2rem; text-align:left; }
+.form-label { display:block; font-size:.78rem; font-weight:800; color:#888; letter-spacing:.12em; text-transform:uppercase; margin-bottom:.45rem; }
+input[type="date"], input[type="time"], input[type="text"] {
+  width:100%; padding:.72rem 1rem;
+  border: 2px solid #f0f0f0;
+  border-radius: 14px;
+  font-size:.98rem; font-family:'Nunito',sans-serif; color:#333;
+  outline:none; background:#fafafa;
+  transition: border-color .2s;
+}
+input:focus { border-color: #e91e63; background:#fff; }
+input::placeholder { color:#ccc; }
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator { cursor:pointer; opacity:.6; }
+
+.btn-submit {
+  width:100%; margin-top:.4rem;
+  background: #e91e63;
+  color:#fff; font-family:'Nunito',sans-serif;
+  font-weight:800; font-size:1.08rem;
+  padding:.85rem; border:none; border-radius:60px;
+  cursor:pointer;
+  box-shadow:0 4px 18px rgba(233,30,99,.35);
+  transition:transform .15s, box-shadow .15s;
+}
+.btn-submit:hover { transform:scale(1.03); box-shadow:0 6px 24px rgba(233,30,99,.5); }
+.btn-submit:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+.form-err { color:#e91e63; font-size:.82rem; font-weight:700; margin-top:.6rem; min-height:1em; }
+
+/* ── Final page ── */
+.final-card { background:#fff; border-radius:28px; padding:2.8rem 2.4rem 2.4rem; max-width:420px; width:100%; text-align:center; box-shadow:0 12px 50px rgba(233,30,99,.13); }
+.final-hearts { font-size:3.2rem; display:block; margin-bottom:.5rem; animation:heartPop 1.2s ease-in-out infinite; }
+@keyframes heartPop { 0%,100%{transform:scale(1);} 40%{transform:scale(1.2);} }
+.final-title { font-family:'Fredoka One',cursive; font-size:2.2rem; color:#e91e63; margin-bottom:.4rem; }
+.date-pills { margin: .9rem 0; }
+.pill { display:inline-block; background:#fce4ec; color:#e91e63; border-radius:60px; padding:.35rem 1.1rem; font-size:.88rem; font-weight:800; margin:.22rem; }
+.final-msg { font-size:1rem; line-height:1.82; color:#555; margin:1rem 0; }
+.final-sign { font-family:'Fredoka One',cursive; font-size:1.2rem; color:#e91e63; margin-top:.8rem; }
+
+/* ── Confetti ── */
+#confetti-canvas { position:fixed; inset:0; pointer-events:none; z-index:999; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ═══ PAGE 1: THE QUESTION ═══ -->
+<div class="page active" id="page1">
+  <div class="card">
+
+    <!-- Cute Bear SVG -->
+    <div class="bear-wrap">
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ears -->
+        <circle cx="28" cy="34" r="17" fill="#f5c5a3"/>
+        <circle cx="92" cy="34" r="17" fill="#f5c5a3"/>
+        <circle cx="28" cy="34" r="10" fill="#f0aa88"/>
+        <circle cx="92" cy="34" r="10" fill="#f0aa88"/>
+        <!-- Head -->
+        <circle cx="60" cy="68" r="44" fill="#f5c5a3"/>
+        <!-- Cheeks -->
+        <circle cx="38" cy="78" r="9" fill="#f7b8c8" opacity=".6"/>
+        <circle cx="82" cy="78" r="9" fill="#f7b8c8" opacity=".6"/>
+        <!-- Eyes -->
+        <circle cx="46" cy="60" r="5.5" fill="#333"/>
+        <circle cx="74" cy="60" r="5.5" fill="#333"/>
+        <circle cx="48" cy="58" r="1.8" fill="#fff"/>
+        <circle cx="76" cy="58" r="1.8" fill="#fff"/>
+        <!-- Nose -->
+        <ellipse cx="60" cy="74" rx="7" ry="5" fill="#e8a090"/>
+        <!-- Mouth -->
+        <path d="M53 79 Q60 86 67 79" stroke="#c97060" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- Heart on ear -->
+        <g transform="translate(82,18) scale(.7)">
+          <path d="M12 4.5C12 4.5 6 0 2 4.5C-2 9 2 14 12 20C22 14 26 9 22 4.5C18 0 12 4.5 12 4.5Z" fill="#e91e63"/>
+        </g>
+      </svg>
+    </div>
+
+    <p class="q-text">
+      <span id="wife-name-display">Jaan</span>, will you go on a date with me? 🌹
+    </p>
+
+    <div class="btns" id="btns">
+      <button class="btn-yes" id="btn-yes" onclick="sayYes()">Yes 💕</button>
+      <button class="btn-no"  id="btn-no">No</button>
+    </div>
+    <p class="shy-text">"No" seems a bit shy 🥺</p>
+  </div>
+</div>
+
+<!-- ═══ PAGE 2: WHEN ARE YOU FREE ═══ -->
+<div class="page" id="page2">
+  <div class="form-card">
+    <span class="page2-icon">🗓️</span>
+    <p class="form-title">Yay! 🎉</p>
+    <p class="form-sub">Ab batao — kab miloge? 🌸</p>
+
+    <div class="form-group">
+      <label class="form-label">📅  Kaunsa din? </label>
+      <input type="date" id="date-input">
+    </div>
+    <div class="form-group">
+      <label class="form-label">⏰  Kitne baje? </label>
+      <input type="time" id="time-input">
+    </div>
+    <div class="form-group">
+      <label class="form-label">🌸  Tumhara naam? </label>
+      <input type="text" id="name-input" placeholder="apna naam likhho..." maxlength="50">
+    </div>
+
+    <button class="btn-submit" id="submit-btn" onclick="submitDate()">Confirm our Date 💌</button>
+    <p class="form-err" id="form-err"></p>
+  </div>
+</div>
+
+<!-- ═══ PAGE 3: FINAL MESSAGE ═══ -->
+<div class="page" id="page3">
+  <div class="final-card">
+    <span class="final-hearts">💖</span>
+    <p class="final-title">It's a Date! 🌹</p>
+    <div class="date-pills" id="date-pills"></div>
+    <p class="final-msg" id="final-msg"></p>
+    <p class="final-sign">Main aa raha hoon ✨<br>— Sirf Tumhara 💌</p>
+  </div>
+</div>
+
+<script>
+/* ── Config ── */
+const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY_HERE';
+const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID_HERE';
+const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID_HERE';
+const NOTIFY_EMAIL        = 'shivanshdubey471@gmail.com';
+
+/* ── Load EmailJS ── */
+const ejsScript = document.createElement('script');
+ejsScript.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js';
+ejsScript.onload = () => emailjs.init(EMAILJS_PUBLIC_KEY);
+document.head.appendChild(ejsScript);
+
+/* ── Floating bg hearts ── */
+const bgEmoji = ['🌸','💕','💗','✨','🌷','💝','🌺'];
+function spawnBgHeart() {
+  const el = document.createElement('div');
+  el.className = 'bg-heart';
+  el.textContent = bgEmoji[Math.floor(Math.random()*bgEmoji.length)];
+  el.style.left = Math.random()*100 + 'vw';
+  el.style.bottom = '-40px';
+  const dur = 8 + Math.random()*10;
+  el.style.animationDuration = dur + 's';
+  el.style.animationDelay    = (Math.random()*4) + 's';
+  el.style.fontSize = (.9 + Math.random()*1) + 'rem';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), (dur+5)*1000);
+}
+setInterval(spawnBgHeart, 700);
+
+/* ── NO button flee ── */
+const noBtn = document.getElementById('btn-no');
+const shyMessages = [
+  '"No" seems a bit shy 🥺',
+  'Pakka nahi? 💭',
+  'Ek baar soch lo 🌸',
+  'Please? 🙏💕',
+  'Main wait karoonga 🥹',
+  'Dil toot jayega 💔',
+  'Arey nahi nahi... 🙈',
+];
+let noCount = 0;
+
+function placeNoInitial() {
+  const card = document.querySelector('#page1 .card');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  noBtn.style.left = (r.left + r.width/2 + 20) + 'px';
+  noBtn.style.top  = (r.top  + r.height/2 + 50) + 'px';
+}
+setTimeout(placeNoInitial, 120);
+window.addEventListener('resize', placeNoInitial);
+
+function flee(e) {
+  noCount++;
+  const w = noBtn.offsetWidth, h = noBtn.offsetHeight;
+  const mg = 12;
+  let cx = parseFloat(noBtn.style.left) + w/2;
+  let cy = parseFloat(noBtn.style.top)  + h/2;
+  let ex = (e.touches ? e.touches[0]?.clientX : e.clientX) ?? cx;
+  let ey = (e.touches ? e.touches[0]?.clientY : e.clientY) ?? cy;
+  let angle = Math.atan2(cy-ey, cx-ex);
+  let dist  = 130 + Math.random()*100;
+  let nx = cx + Math.cos(angle)*dist - w/2;
+  let ny = cy + Math.sin(angle)*dist - h/2;
+  nx = Math.max(mg, Math.min(window.innerWidth  - w - mg, nx));
+  ny = Math.max(mg, Math.min(window.innerHeight - h - mg, ny));
+  noBtn.style.transition = 'left .18s ease, top .18s ease';
+  noBtn.style.left = nx+'px';
+  noBtn.style.top  = ny+'px';
+
+  // Update shy text
+  const st = document.querySelector('.shy-text');
+  if (st) st.textContent = shyMessages[Math.min(noCount, shyMessages.length-1)];
+}
+noBtn.addEventListener('mouseover', flee);
+noBtn.addEventListener('touchstart', flee, {passive:true});
+noBtn.addEventListener('click', flee);
+
+/* ── Say YES ── */
+function sayYes() {
+  // Pop hearts burst
+  const btn = document.getElementById('btn-yes');
+  const r = btn.getBoundingClientRect();
+  for(let i=0;i<14;i++){
+    const h = document.createElement('div');
+    h.style.cssText = `position:fixed;left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;
+      font-size:1.6rem;z-index:999;pointer-events:none;
+      --dx:${(Math.random()-.5)*160}px;--dy:${-(40+Math.random()*100)}px;
+      animation:yesBurst .75s ease forwards;`;
+    h.textContent = ['💕','💖','💗','🌸','✨'][Math.floor(Math.random()*5)];
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(), 900);
+  }
+  if(!document.getElementById('ybStyle')){
+    const s=document.createElement('style'); s.id='ybStyle';
+    s.textContent=`@keyframes yesBurst{0%{opacity:1;transform:translate(0,0)scale(1);}100%{opacity:0;transform:translate(var(--dx),var(--dy))scale(.3);}}`;
+    document.head.appendChild(s);
+  }
+  setTimeout(()=>{
+    showPage('page2');
+    document.getElementById('date-input').min = new Date().toISOString().split('T')[0];
+  }, 650);
+}
+
+/* ── Show Page ── */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  noBtn.style.display   = 'none';
+}
+
+/* ── Submit ── */
+async function submitDate() {
+  const dv = document.getElementById('date-input').value;
+  const tv = document.getElementById('time-input').value;
+  const nv = document.getElementById('name-input').value.trim();
+  const er = document.getElementById('form-err');
+  if(!dv){er.textContent='📅 Date choose karo jaan!';return;}
+  if(!tv){er.textContent='⏰ Time batao!';return;}
+  if(!nv){er.textContent='🌸 Naam toh bata do...';return;}
+  er.textContent='';
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=true; btn.textContent='Sending love 💌...';
+
+  const dObj    = new Date(dv+'T'+tv);
+  const dateStr = dObj.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const timeStr = dObj.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+
+  showPage('page3');
+  launchConfetti();
+
+  document.getElementById('date-pills').innerHTML =
+    `<span class="pill">📅 ${dateStr}</span>
+     <span class="pill">⏰ ${timeStr}</span>
+     <span class="pill">💕 ${nv}</span>`;
+
+  const msgs = [
+    `<strong>${nv}</strong>, jab tumne "Yes" bol diya na... mera dil naach utha! 💃<br><br>Uss din sirf tum aur main — candles, baatein, hassi aur woh magic jo sirf hum dono ke beech hai. 🕯️<br><br><em>Poori taiyari kar raha hoon — sirf tumhare liye. 🌹</em>`,
+    `${nv} — yeh din ab mera sabse khaas din hai. 🌸<br><br>Har ek detail plan karoonga... tumhari muskaan ke liye, tumhari khushi ke liye. Kyunki tum mere liye sab kuch ho. 💖<br><br><em>Intezaar karna — main aa raha hoon ✨</em>`
+  ];
+  document.getElementById('final-msg').innerHTML = msgs[Math.floor(Math.random()*msgs.length)];
+
+  await sendEmail(nv, dateStr, timeStr);
+}
+
+/* ── Email ── */
+async function sendEmail(name, dateStr, timeStr) {
+  const msg = `Shivansh bhai! 🎉\n\n${name} ne tumhara date proposal ACCEPT kar liya!\n\n📅 Date : ${dateStr}\n⏰ Time : ${timeStr}\n👤 Name : ${name}\n\nAb poori taiyari karo! 🌹\n\n— Your Date Proposal Website 💌`;
+  try {
+    if(typeof emailjs !== 'undefined' && EMAILJS_PUBLIC_KEY !== 'YOUR_PUBLIC_KEY_HERE'){
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID,{
+        to_email:NOTIFY_EMAIL, from_name:name,
+        date_str:dateStr, time_str:timeStr,
+        subject:`💌 ${name} ne Yes bola! Date: ${dateStr}`,
+        message:msg
+      });
+    } else {
+      await fetch('https://api.emailjs.com/api/v1.0/email/send',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          service_id:EMAILJS_SERVICE_ID, template_id:EMAILJS_TEMPLATE_ID,
+          user_id:EMAILJS_PUBLIC_KEY,
+          template_params:{to_email:NOTIFY_EMAIL,from_name:name,date_str:dateStr,time_str:timeStr,subject:`💌 ${name} ne Yes bola!`,message:msg}
+        })
+      });
+    }
+  } catch(e){ console.warn('email:',e); }
+}
+
+/* ── Confetti ── */
+const cc=document.getElementById('confetti-canvas');
+const cx2=cc.getContext('2d');
+let cps=[];
+const cols=['#e91e63','#f48fb1','#fff','#ffcdd2','#f8bbd0','#fce4ec','#ff4081'];
+function launchConfetti(){
+  cc.width=window.innerWidth; cc.height=window.innerHeight;
+  for(let i=0;i<200;i++) cps.push({
+    x:window.innerWidth/2, y:window.innerHeight*.35,
+    vx:(Math.random()-.5)*16, vy:(Math.random()-1.1)*13,
+    r:3+Math.random()*5, rot:Math.random()*360, dRot:(Math.random()-.5)*9,
+    color:cols[Math.floor(Math.random()*cols.length)], life:1
+  });
+  (function anim(){
+    if(!cps.length){cx2.clearRect(0,0,cc.width,cc.height);return;}
+    cx2.clearRect(0,0,cc.width,cc.height);
+    cps.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.38;p.vx*=.99;p.rot+=p.dRot;p.life-=.011;
+      cx2.save();cx2.globalAlpha=Math.max(0,p.life);
+      cx2.translate(p.x,p.y);cx2.rotate(p.rot*Math.PI/180);
+      cx2.fillStyle=p.color;cx2.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.7);
+      cx2.restore();
+    });
+    cps=cps.filter(p=>p.life>0&&p.y<window.innerHeight+60);
+    requestAnimationFrame(anim);
+  })();
+}
+window.addEventListener('resize',()=>{cc.width=window.innerWidth;cc.height=window.innerHeight;});
+</script>
+</body>
+</html>
